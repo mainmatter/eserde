@@ -43,12 +43,8 @@ pub fn derive_deserialize(input: TokenStream) -> TokenStream {
     let companion_binding = format_ident!("__companion");
     let deserializer_generic_ident = format_ident!("__D");
     let n_errors = format_ident!("__n_errors");
-    let collect_missing_errors = collect_missing_errors(
-        &input.data,
-        companion_type_ident,
-        &companion_binding,
-        &n_errors,
-    );
+    let collect_missing_errors =
+        collect_missing_errors(&input, companion_type_ident, &companion_binding, &n_errors);
 
     let deser_generics = ImplDeserGenerics::new(&input, &IndexSet::new());
     let (impl_generics, ty_generics, where_clause) = deser_generics.split_for_impl();

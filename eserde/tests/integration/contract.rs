@@ -14,10 +14,14 @@ fn struct_deny_unknown_fields() {
                 DeserializationError {
                     path: Some(
                         Path {
-                            segments: [],
+                            segments: [
+                                Map {
+                                    key: "WRITE-ONLY",
+                                },
+                            ],
                         },
                     ),
-                    details: "missing field `write_only`",
+                    details: "missing field `WRITE-ONLY`",
                 },
             ],
         ),
@@ -37,18 +41,26 @@ fn struct_allow_unknown_fields() {
                 DeserializationError {
                     path: Some(
                         Path {
-                            segments: [],
+                            segments: [
+                                Map {
+                                    key: "WRITE-ONLY",
+                                },
+                            ],
                         },
                     ),
-                    details: "missing field `write_only`",
+                    details: "missing field `WRITE-ONLY`",
                 },
                 DeserializationError {
                     path: Some(
                         Path {
-                            segments: [],
+                            segments: [
+                                Map {
+                                    key: "SKIP-SERIALIZING-IF",
+                                },
+                            ],
                         },
                     ),
-                    details: "missing field `skip_serializing_if`",
+                    details: "missing field `SKIP-SERIALIZING-IF`",
                 },
             ],
         ),

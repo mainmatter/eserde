@@ -48,7 +48,7 @@ fn test_transparent() {
         - a.a2: invalid value: integer `-5`, expected u32 at line 2 column 23
         - c: invalid type: integer `8`, expected a string at line 3 column 14
         - d.a2: invalid type: boolean `false`, expected u32 at line 4 column 26
-        - missing field `b`
+        - b: missing field `b`
         "###
         );
     }
@@ -92,12 +92,12 @@ fn test_seqs() {
         Something went wrong during deserialization:
         - [1].a.a2: invalid value: integer `-5`, expected u32 at line 9 column 27
         - [1].c: invalid type: integer `8`, expected a string at line 10 column 18
-        - [1]: missing field `b`
-        - [1]: missing field `d`
+        - [1].b: missing field `b`
+        - [1].d: missing field `d`
         - [3].a.a2: invalid value: integer `-5`, expected u32 at line 19 column 27
         - [3].c: invalid type: integer `8`, expected a string at line 20 column 18
-        - [3]: missing field `b`
-        - [3]: missing field `d`
+        - [3].b: missing field `b`
+        - [3].d: missing field `d`
         "###
         );
     }
@@ -108,12 +108,12 @@ fn test_seqs() {
     Something went wrong during deserialization:
     - [1].a.a2: invalid value: integer `-5`, expected u32 at line 9 column 27
     - [1].c: invalid type: integer `8`, expected a string at line 10 column 18
-    - [1]: missing field `b`
-    - [1]: missing field `d`
+    - [1].b: missing field `b`
+    - [1].d: missing field `d`
     - [3].a.a2: invalid value: integer `-5`, expected u32 at line 19 column 27
     - [3].c: invalid type: integer `8`, expected a string at line 20 column 18
-    - [3]: missing field `b`
-    - [3]: missing field `d`
+    - [3].b: missing field `b`
+    - [3].d: missing field `d`
     - expected sequence of 3 elements, found 4 elements.
     "###);
 
@@ -123,12 +123,12 @@ fn test_seqs() {
     Something went wrong during deserialization:
     - [1].a.a2: invalid value: integer `-5`, expected u32 at line 9 column 27
     - [1].c: invalid type: integer `8`, expected a string at line 10 column 18
-    - [1]: missing field `b`
-    - [1]: missing field `d`
+    - [1].b: missing field `b`
+    - [1].d: missing field `d`
     - [3].a.a2: invalid value: integer `-5`, expected u32 at line 19 column 27
     - [3].c: invalid type: integer `8`, expected a string at line 20 column 18
-    - [3]: missing field `b`
-    - [3]: missing field `d`
+    - [3].b: missing field `b`
+    - [3].d: missing field `d`
     - expected sequence of 5 elements, found 4 elements.
     "###);
 }
@@ -189,12 +189,12 @@ fn test_map_nested() {
         Something went wrong during deserialization:
         - bar.a.a2: invalid value: integer `-5`, expected u32 at line 9 column 27
         - bar.c: invalid type: integer `8`, expected a string at line 10 column 18
-        - bar: missing field `b`
-        - bar: missing field `d`
+        - bar.b: missing field `b`
+        - bar.d: missing field `d`
         - bing.a.a2: invalid value: integer `-5`, expected u32 at line 19 column 27
         - bing.c: invalid type: integer `8`, expected a string at line 20 column 18
-        - bing: missing field `b`
-        - bing: missing field `d`
+        - bing.b: missing field `b`
+        - bing.d: missing field `d`
         "###);
     }
 }

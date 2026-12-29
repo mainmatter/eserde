@@ -25,6 +25,16 @@ impl<T> MaybeInvalidOrMissing<T> {
             ErrorReporter::report(MissingFieldError(field_name));
         }
     }
+
+    pub fn push_error_if_missing_at(
+        &self,
+        field_name: &'static str,
+        path_suffix: &[crate::path::Segment],
+    ) {
+        if let Self::Missing = self {
+            ErrorReporter::report_with_path_suffix(path_suffix, MissingFieldError(field_name));
+        }
+    }
 }
 
 /// Used by `#[eserde(compat)]` fields (NO `#[serde(default)]`).
@@ -78,6 +88,13 @@ impl<T> MaybeInvalid<T> {
     /// between `MaybeInvalid` and `MaybeInvalidOrMissing`.
     /// To be removed in the future.
     pub fn push_error_if_missing(&self, _field_name: &'static str) {}
+
+    pub fn push_error_if_missing_at(
+        &self,
+        _field_name: &'static str,
+        _path_suffix: &[crate::path::Segment],
+    ) {
+    }
 }
 
 /// Used by `#[eserde(compat)]` `#[serde(default)]` fields.

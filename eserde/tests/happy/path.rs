@@ -65,6 +65,108 @@ fn test_struct() {
 }
 
 #[test]
+fn missing_required_fields_include_their_path() {
+    #[derive(Deserialize, Debug)]
+    struct Query {
+        page: u32,
+    }
+
+    #[derive(Deserialize, Debug)]
+    struct Nested {
+        value: String,
+    }
+
+    #[derive(Deserialize, Debug)]
+    struct Request {
+        nested: Nested,
+    }
+
+    test::<Query>(r#"{}"#, "page");
+    test::<Request>(r#"{"nested":{}}"#, "nested.value");
+}
+
+#[test]
+fn missing_field_paths_use_serde_deserialize_names() {
+    #[derive(Deserialize, Debug)]
+    #[serde(rename_all = "camelCase")]
+    struct Query {
+        page_size: u32,
+        #[serde(rename(serialize = "output", deserialize = "wire-input"))]
+        cursor_token: String,
+    }
+
+    let errors = eserde::json::from_str::<Query>(r#"{}"#).unwrap_err();
+    let errors: Vec<_> = errors.into_iter().collect();
+    assert_eq!(errors.len(), 2);
+    assert_eq!(errors[0].path().unwrap().to_string(), "pageSize");
+    assert_eq!(errors[0].message(), "missing field `pageSize`");
+    assert_eq!(errors[1].path().unwrap().to_string(), "wire-input");
+    assert_eq!(errors[1].message(), "missing field `wire-input`");
+}
+
+#[test]
+fn missing_tuple_fields_use_sequence_positions() {
+    #[derive(Deserialize, Debug)]
+    struct Pair(String, String);
+
+    test_many::<Pair>(r#"[]"#, &["[0]", "[1]"]);
+}
+
+#[test]
+fn skipped_fields_are_not_reported_missing() {
+    #[derive(Deserialize, Debug)]
+    struct Request {
+        #[serde(skip)]
+        internal: u32,
+    }
+
+    let request = eserde::json::from_str::<Request>(r#"{}"#).unwrap();
+    assert_eq!(request.internal, 0);
+}
+
+#[test]
+fn missing_enum_variant_fields_follow_the_serde_representation() {
+    #[derive(Deserialize, Debug)]
+    #[serde(rename_all = "snake_case")]
+    enum External {
+        #[serde(rename_all = "camelCase")]
+        EmployeeQuery { page_size: u32 },
+    }
+
+    #[derive(Deserialize, Debug)]
+    #[serde(tag = "type", rename_all = "snake_case")]
+    enum Internal {
+        UserCreated { user_id: u64 },
+    }
+
+    #[derive(Deserialize, Debug)]
+    #[serde(tag = "type", content = "payload", rename_all = "snake_case")]
+    enum Adjacent {
+        UserCreated { user_id: u64 },
+    }
+
+    #[derive(Deserialize, Debug)]
+    enum ExternalTuple {
+        Pair(u32, u32),
+    }
+
+    #[derive(Deserialize, Debug)]
+    #[serde(rename_all = "SCREAMING-KEBAB-CASE", rename_all_fields = "camelCase")]
+    enum ScreamingKebab {
+        UserCreated { user_id: u64 },
+    }
+
+    test::<External>(r#"{"employee_query":{}}"#, "employee_query.pageSize");
+    test::<Internal>(r#"{"type":"user_created"}"#, "user_id");
+    test::<Adjacent>(
+        r#"{"type":"user_created","payload":{}}"#,
+        "payload.user_created.user_id",
+    );
+    test_many::<ExternalTuple>(r#"{"Pair":[]}"#, &["Pair[0]", "Pair[1]"]);
+    test::<ScreamingKebab>(r#"{"USER-CREATED":{}}"#, "USER-CREATED.userId");
+}
+
+#[test]
 fn test_vec() {
     #[derive(Deserialize, Debug)]
     struct Package {
@@ -221,7 +323,7 @@ fn test_invalid_length() {
         "dependency": ["serde"]
     }"#;
 
-    test::<Package>(j, "dependency");
+    test::<Package>(j, "dependency[1]");
 }
 
 #[test]
