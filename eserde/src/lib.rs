@@ -111,7 +111,7 @@
 //!     errors.to_string(),
 //!     r#"Something went wrong during deserialization:
 //! - version.minor: invalid type: string "2", expected u32 at line 5 column 24
-//! - version: missing field `patch`
+//! - version.patch: missing field `patch`
 //! - source: invalid type: null, expected a string at line 7 column 22
 //! "#
 //! );
@@ -529,3 +529,10 @@ pub trait EDeserialize<'de>: Sized + serde::Deserialize<'de> {
     where
         D: serde::Deserializer<'de>;
 }
+
+/// A hierarchical location in a deserialization input.
+pub use path::Path;
+
+#[cfg(feature = "urlencoded")]
+#[cfg_attr(docsrs, doc(cfg(feature = "urlencoded")))]
+pub mod urlencoded;

@@ -1,0 +1,28 @@
+[package]
+name = "eserde_actix"
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+version = "0.1.0"
+readme = false
+keywords = ["serde", "serialization", "deserialization", "http", "web", "actix"]
+categories = ["encoding"]
+description = "Actix Web extractors built on eserde for exhaustive request errors"
+
+[features]
+default = ["json", "urlencoded"]
+json = ["eserde/json"]
+urlencoded = ["eserde/urlencoded"]
+
+[dependencies]
+actix-web = { workspace = true }
+bytes = { workspace = true }
+eserde = { path = "../eserde", version = "0.1" }
+futures-util = { workspace = true }
+mime = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+actix-web = { workspace = true, features = ["macros"] }
+serde = { workspace = true, features = ["derive"] }

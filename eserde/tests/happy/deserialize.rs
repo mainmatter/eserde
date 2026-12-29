@@ -115,8 +115,8 @@ fn deser_for_errors() {
     insta::assert_snapshot!(error_repr, @r###"
     a.a2: invalid value: integer `-5`, expected u32 at line 2 column 19
     c: invalid type: integer `8`, expected a string at line 3 column 10
-    missing field `b`
-    missing field `d`
+    b: missing field `b`
+    d: missing field `d`
     "###);
 
     let value = serde_json::from_str::<TopLevelStruct>(payload);

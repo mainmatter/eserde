@@ -10,7 +10,10 @@
 //! module directly.
 use std::{cell::RefCell, fmt::Display};
 
-use crate::{path::PathTracker, DeserializationError};
+use crate::{
+    path::{Path, PathTracker, Segment},
+    DeserializationError,
+};
 
 /// The entrypoint for reporting errors that occurred during [`EDeserialize::deserialize_for_errors`](crate::EDeserialize::deserialize_for_errors).
 ///
@@ -48,6 +51,28 @@ impl ErrorReporter {
             Some(p) => Some(p),
             None => PathTracker::current_path(),
         };
+        Self::report_at_path(path, e);
+    }
+
+    /// Report an error at the current path with additional path segments appended.
+    ///
+    /// This is used for errors discovered after a value has been deserialized, such as
+    /// required fields that were absent from a map. In that case the deserializer has
+    /// already popped the missing field's path segment, so it must be supplied here.
+    /// Unlike [`report`](Self::report), this method deliberately uses the current path
+    /// rather than a stashed path from an earlier deserialization error.
+    pub fn report_with_path_suffix<E: Display>(suffix: &[Segment], e: E) {
+        // A prior error may have left a stashed path for a vanilla Serde type. The
+        // explicit path below is authoritative, so consume that stale snapshot.
+        let _ = PathTracker::unstash_current_path_for_error();
+        let path = PathTracker::current_path().map(|mut path| {
+            path.extend(suffix.iter().cloned());
+            path
+        });
+        Self::report_at_path(path, e);
+    }
+
+    fn report_at_path<E: Display>(path: Option<Path>, e: E) {
         let error = DeserializationError {
             path,
             details: e.to_string(),

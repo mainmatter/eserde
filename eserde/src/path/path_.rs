@@ -60,6 +60,10 @@ impl Path {
     pub(crate) fn segments(&self) -> &[Segment] {
         &self.segments
     }
+
+    pub(crate) fn extend(&mut self, segments: impl IntoIterator<Item = Segment>) {
+        self.segments.extend(segments);
+    }
 }
 
 impl<'a> IntoIterator for &'a Path {
